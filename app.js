@@ -1,5 +1,5 @@
 'use strict'
-const endpoint='' // כתובת הפריסה לאחר אישור הביקורת
+const endpoint='https://script.google.com/macros/s/AKfycbx5A2Xn4Zk1aFtXX4k6DXxfvItD-kcQKD-nkRyi_IyW8Pgl4wqdBByj-OXgtWwgFkrCWA/exec'
 const $=s=>document.querySelector(s),root=$('#root'),dlg=$('dialog'),feedback=$('#feedback')
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const paths=['M3 10 12 3 21 10V21H15V14H9V21H3Z','M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M9 10V21M15 10V21','M12 3 22 21H2ZM12 10V14M12 17V18','M3 21H21M5 17V11M12 17V3M19 17V7','M4 4H20V21H4ZM8 9H16M8 14L11 17 16 12','M15 21V19A6 5 0 0 0 3 19V21M9 11A4 4 0 1 0 9 3 4 4 0 1 0 9 11M16 4Q23 7 16 11M17 14Q22 15 21 21','M3 7H8M13 7H21M3 17H12M17 17H21M8 5H13V9H8ZM12 15H17V19H12Z','M5 12H19M12 5V19M4 4L20 20M20 4L4 20','M6 6L18 18M18 6L6 18','M3 12H15M10 7L15 12 10 17M13 3H21V21H13','M4 7H20L14 13V20L10 18V13Z','M5 12L10 17 20 6']
@@ -92,7 +92,7 @@ async function drain(){
    const result=await requestPacket(packet)
    confirmed=result;lastUndo=e.undo;edits.shift();preview()
   }
-  notice('נשמר');return true
+  notice('נשמר',lastUndo?btn('undo','ביטול'):'');return true
  }catch(err){
   const names=edits.map((e,i)=>(i+1)+'. '+e.label)
   edits.length=0;dlg.close();v=confirmed;render()
@@ -159,7 +159,7 @@ function board(){
  d[s.kind==='T'?s.place-1:({K07:2,K15:3,K23:4})[s.code]]=s
  }
  const titles=['תורן','תורן 2','כונן בוקר','כונן צהריים','כונן לילה']
- let html='<div class="row filter">'+icon(10)+'<select aria-label="סינון לפי קב״ט" id="filter">'+options([['','כל הקב״טים'],...v.people.map(p=>[p.id,p.name])],filter)+'</select>'+(v.locked?'':btn(...(issues().length?['warnings','טיפול באזהרות']:v.checked?['lock','נעילת הלוח']:['check','בדיקת הלוח']),'primary'))+'</div>'
+ let html='<div class="row filter">'+icon(10)+'<select aria-label="סינון לפי קב״ט" id="filter">'+options([['','כל הקב״טים'],...v.people.map(p=>[p.id,p.name])],filter)+'</select>'+(lastUndo&&!edits.length&&!v.locked?btn('undo','ביטול'):'')+(v.locked?'':btn(...(issues().length?['warnings','טיפול באזהרות']:v.checked?['lock','נעילת הלוח']:['check','בדיקת הלוח']),'primary'))+'</div>'
  html+='<div class="grid" role="table" aria-label="שיבוץ חודשי"><div class="day headings" role="row">'+['תאריך',...titles].map((x,i)=>'<div role="columnheader">'+x+'<small dir="ltr">'+['','', 'שישי','7–15','15–23','23–7'][i]+'</small></div>').join('')+'</div>'
  for(const [d,slots] of Object.entries(days)){
  if(filter&&!slots.some(s=>s&&(v.assign[s.id]===filter||v.tr[s.id]===filter)))continue
